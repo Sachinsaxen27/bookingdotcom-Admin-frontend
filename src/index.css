@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root {
+    /* backgroundImage: "url('/mountain1.jpg')", */
+    background-image: url(/mountain1.jpg);
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+    font-family: "Libre Baskerville", serif;
+    font-optical-sizing: auto;
+
+}
