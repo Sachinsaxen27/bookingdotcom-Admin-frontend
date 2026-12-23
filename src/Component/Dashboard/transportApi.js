@@ -26,7 +26,7 @@ export const endpoints = {
         (b) => b.bookingStatus.charAt(0) + b.bookingStatus.slice(1).toLowerCase(),
       ],
     },
-    Offices: { url: '/bus/offices', keys: ['office', 'city', 'manager', 'status'] },
+    // Offices: { url: '/bus/offices', keys: ['office', 'city', 'manager', 'status'] },
     Crew: { url: 'employee/fetch-employee-info', keys: ['Employee_name', 'Employee_role', 'Employee_mobile', 'Employee_Status'] },
   },
   train: {

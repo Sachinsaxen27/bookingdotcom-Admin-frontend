@@ -1,72 +1,4 @@
-// import CrudPage from '../CrudPage';
 
-// const fields = [['PNR', 'text'], ['Passenger', 'text'], ['Seat', 'text'], ['Fare (₹)', 'number']];
-
-// export default function Page(props) {
-//   return <CrudPage {...props} fields={fields} statuses={['Confirmed', 'Cancelled']} addLabel="Book ticket" />;
-// }
-// import CrudPage from '../CrudPage';
-
-// const fields = [['PNR', 'text'], ['Passenger', 'text'], ['Route', 'text'], ['Seats', 'text'], ['Fare (₹)', 'number']];
-
-// const date = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
-// const when = (d, time) => [date(d), time].filter(Boolean).join(' · ');
-// const nice = (s = '') => s.charAt(0) + s.slice(1).toLowerCase(); // CONFIRMED -> Confirmed
-// const money = (n, c = 'INR') => `${c === 'INR' ? '₹' : c + ' '}${Number(n ?? 0).toFixed(2)}`;
-
-// // Admins only view tickets here: no edit or delete, and no Book ticket button.
-// const manage = {
-//   noun: 'ticket',
-//   details: {
-//     heading: (b) => ({
-//       title: `PNR ${b.bookingId}`,
-//       subtitle: `${b.journey.source} → ${b.journey.destination} · ${nice(b.bookingStatus)}`,
-//     }),
-//     stats: [
-//       ['Total paid', (b) => money(b.pricing.totalAmount, b.pricing.currency)],
-//       ['Passengers', (b) => b.passengers.length],
-//       ['Seats', (b) => b.passengers.map((p) => p.seatNumber).join(', ')],
-//       ['Payment', (b) => nice(b.paymentStatus)],
-//     ],
-//     sections: [
-//       {
-//         label: 'Journey', kind: 'timeline',
-//         source: (b) => [
-//           { title: `${b.journey.source} (departure)`, sub: b.journey.pickupPoint && `Pickup: ${b.journey.pickupPoint}`, badge: when(b.journey.departureDate, b.journey.departureTime) },
-//           { title: `${b.journey.destination} (arrival)`, sub: b.journey.dropPoint && `Drop: ${b.journey.dropPoint}`, badge: when(b.journey.arrivalDate, b.journey.arrivalTime) },
-//         ],
-//       },
-//       {
-//         label: 'Passengers', kind: 'cards',
-//         source: (b) => b.passengers.map((p) => ({
-//           title: p.name,
-//           sub: `Seat ${p.seatNumber}`,
-//           lines: [`Age ${p.age}`, nice(p.gender)],
-//         })),
-//       },
-//       {
-//         label: 'Fare breakdown', kind: 'cards',
-//         source: (b) => [{
-//           title: `Total ${money(b.pricing.totalAmount, b.pricing.currency)}`,
-//           sub: `Booked on ${date(b.bookingDate)}`,
-//           lines: [
-//             `Base fare ${money(b.pricing.baseFare, b.pricing.currency)}`,
-//             `Tax ${money(b.pricing.tax, b.pricing.currency)}`,
-//             `Convenience fee ${money(b.pricing.convenienceFee, b.pricing.currency)}`,
-//             `Discount −${money(b.pricing.discount, b.pricing.currency)}`,
-//           ],
-//         }],
-//       },
-//     ],
-//   },
-// };
-
-// export default function Page(props) {
-//   return (
-//     <CrudPage {...props} fields={fields} statuses={['Confirmed', 'Cancelled']} addLabel="Book ticket"
-//       hideAdd readOnlyStatus manage={manage} />
-//   );
-// }
 
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -153,6 +85,7 @@ export default function Page({ rows = [], onRefresh }) {
 
   const tickets = rows.map((r) => r.raw).filter(Boolean);
   const buses = [...new Set(tickets.map(busNo))].sort();
+  console.log(buses)
   const days = [...new Set(tickets.filter((b) => !bus || busNo(b) === bus).map((b) => dayKey(b.journey.departureDate)))].sort().reverse();
 
   const trips = Object.values(tickets.reduce((all, b) => {
@@ -193,7 +126,7 @@ export default function Page({ rows = [], onRefresh }) {
           <section key={t.key} className={`${glass} p-4`}>
             <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold">{t.bus} {t.operator}</h2>
+                <h2 className="text-lg font-semibold">{t.bus}   </h2>
                 <p className="text-sm text-slate-300">{date(t.day)}, {count} confirmed {count === 1 ? 'passenger' : 'passengers'}</p>
               </div>
               <button type="button" className={`${primary} w-full disabled:opacity-50 sm:w-auto`} disabled={!count} onClick={() => downloadPdf(t)}>Download PDF</button>
@@ -215,8 +148,8 @@ export default function Page({ rows = [], onRefresh }) {
         );
       })}
 
-      {booking && <BookTicketModal tickets={tickets} busNo={busNo} onClose={() => setBooking(false)} onBooked={onRefresh} />}
-
+      {/* {booking && <BookTicketModal tickets={tickets} busNo={busNo} onClose={() => setBooking(false)} onBooked={onRefresh} />} */}
+      {booking && <BookTicketModal onClose={() => setBooking(false)} onBooked={onRefresh} />}
       {viewing && <RecordDetailsModal title="Ticket details" items={[]} details={details} record={viewing} onClose={() => setViewing(null)} />}
     </div>
   );

@@ -39,16 +39,6 @@ const crewManage = {
   nameOf: (raw) => raw[FIELD_MAP.name[1]],
 };
 
-// manage (other pages): {
-//   noun: 'bus',
-//   EditForm: BusFormModal,               pop-up form that accepts an `initial` prop
-//   toForm: (record) => form values,
-//   updateEndpoint: (id) => 'bus/update-bus/' + id,   sent as PATCH
-//   removeEndpoint: (id) => 'bus/delete-bus/' + id,   sent as DELETE
-//   sendAll: true,                        send every field, not only changed ones
-//   nameOf: (record) => text shown in the delete pop-up,
-//   items: [[label, key or (record) => value]],        shown in the details pop-up
-// }
 export default function CrudPage({ fields, statuses, rows, setRows, addLabel, onAdd, onRefresh, userForm, addForm, addEndpoint, addSuccess = 'Added successfully', manage, hideStatus }) {
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState(null);
