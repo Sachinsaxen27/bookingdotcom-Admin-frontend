@@ -21,7 +21,7 @@ export default function UserFormModal({ onClose, onSave, initial }) {
     required: true,
     className: `${field} mt-1`,
     onChange: (e) => {
-      const value = e.target.value;
+    let value = e.target.value;
        if (key === 'status') {
       value = value === 'true';
     }
