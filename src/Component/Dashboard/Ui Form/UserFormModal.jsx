@@ -45,7 +45,7 @@ export default function UserFormModal({ onClose, onSave, initial }) {
     setSaving(true);
     setError('');
     try {
-      console.log(photo)
+      // console.log(photo)
       await onSave({ ...form, photo: photo?.preview ?? null });
       onClose();
     } catch(err) {

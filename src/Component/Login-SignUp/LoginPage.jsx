@@ -78,10 +78,10 @@ export default function AdminLogin() {
         // body: JSON.stringify(payload),
         body: payload,
       });
-      console.log(response)
+      // console.log(response)
       toast.success(response?.data?.msg)
       const role=(response?.data?.role).toLowerCase()
-      console.log(role)
+      // console.log(role)
       sessionStorage.setItem('admin-token', response?.data?.auth_token)
       sessionStorage.setItem('role',role)
       // setStatus('leaving')

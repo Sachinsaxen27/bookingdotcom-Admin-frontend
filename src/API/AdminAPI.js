@@ -31,6 +31,7 @@ const apiCall = async ({
                 ? body
                 : JSON.stringify(body);
         }
+        // console.log(BASE_URL,endpoint)
         const response = await fetch(
             `${BASE_URL}${endpoint}`,
             config

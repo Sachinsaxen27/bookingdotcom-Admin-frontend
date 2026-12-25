@@ -85,7 +85,7 @@ export default function Page({ rows = [], onRefresh }) {
 
   const tickets = rows.map((r) => r.raw).filter(Boolean);
   const buses = [...new Set(tickets.map(busNo))].sort();
-  console.log(buses)
+  // console.log(buses)
   const days = [...new Set(tickets.filter((b) => !bus || busNo(b) === bus).map((b) => dayKey(b.journey.departureDate)))].sort().reverse();
 
   const trips = Object.values(tickets.reduce((all, b) => {

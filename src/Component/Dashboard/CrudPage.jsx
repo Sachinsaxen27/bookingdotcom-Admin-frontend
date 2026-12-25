@@ -20,6 +20,22 @@ const IconButton = ({ icon, label, onClick }) => (
 );
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// Shown instead of the table when there is nothing to list.
+const EmptyState = ({ title, message, actionLabel, onAction, actionClass }) => (
+  <div role="status" className="flex flex-col items-center rounded-xl border border-dashed border-white/25 px-6 py-14 text-center">
+    <h3 className="text-lg font-semibold">{title}</h3>
+    <p className="mt-1 max-w-md text-sm text-slate-300">{message}</p>
+    <button type="button" className={`${actionClass} mt-5`} onClick={onAction}>{actionLabel}</button>
+  </div>
+);
+
+// Wording for each page, picked from the "Add ..." button label.
+const emptyText = {
+  bus: ['No buses available', 'There are no buses in your fleet yet. Add a bus to see it listed here.'],
+  route: ['No routes available', 'There are no routes set up yet. Add a route to see it listed here.'],
+  crew: ['No crew members available', 'There are no drivers or conductors yet. Add a crew member to see them listed here.'],
+};
+
 // Turns a crew record from the API into the values the user form expects.
 const toForm = (raw) => Object.fromEntries(Object.entries(FIELD_MAP).map(([key, [, apiKey]]) => {
   const v = raw[apiKey];
@@ -39,7 +55,7 @@ const crewManage = {
   nameOf: (raw) => raw[FIELD_MAP.name[1]],
 };
 
-export default function CrudPage({ fields, statuses, rows, setRows, addLabel, onAdd, onRefresh, userForm, addForm, addEndpoint, addSuccess = 'Added successfully', manage, hideStatus }) {
+export default function CrudPage({ fields, statuses, rows, setRows, addLabel, onAdd, onRefresh, userForm, addForm, addEndpoint, addSuccess = 'Added successfully', manage, hideStatus, loading }) {
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState(null);
   const [open, setOpen] = useState(false);
@@ -53,6 +69,13 @@ export default function CrudPage({ fields, statuses, rows, setRows, addLabel, on
   const cfg = manage || (userForm ? crewManage : null);
   const AddForm = addForm || (userForm ? UserFormModal : null);
   const endpoint = addEndpoint || (userForm ? EMPLOYEE_API.signup : null);
+
+  // API-backed pages ignore sample rows (rows without a record behind them)
+  const records = cfg ? (rows || []).filter((r) => r.raw) : rows || [];
+  const visible = records.filter((r) => r.join(' ').toLowerCase().includes(query.toLowerCase()));
+  const itemName = addLabel.replace(/^add\s+/i, '');
+  const [emptyTitle, emptyMessage] = emptyText[itemName] || [`No ${itemName} records available`, 'Nothing has been added yet.'];
+  const startAdd = () => (AddForm ? setOpen(true) : setDraft(fields.map(() => '')));
 
   const refresh = async () => {
     if (!onRefresh) console.warn('CrudPage: onRefresh was not passed, so the list cannot refresh');
@@ -121,11 +144,58 @@ export default function CrudPage({ fields, statuses, rows, setRows, addLabel, on
   const next = (s) => statuses[(statuses.indexOf(s) + 1) % statuses.length];
   const needsRecord = (raw, action) => (raw ? action(raw) : toast.error('Sample row: no data to show.'));
 
+  const table = (
+    <div className="overflow-x-auto">
+      <table className="w-full whitespace-nowrap text-left">
+        <thead>
+          <tr className="text-slate-300">
+            {fields.map(([l]) => <th key={l} className="p-3">{l}</th>)}
+            {!hideStatus && <th className="p-3">Status</th>}
+            {cfg ? (<><th className="p-3">Actions</th><th className="p-3">Details</th></>) : <th />}
+          </tr>
+        </thead>
+        <tbody>
+          {visible.map((r) => (
+            <tr key={rows.indexOf(r)} className="border-t border-white/15">
+              {(hideStatus ? r.slice(0, fields.length) : r).map((c, i) => (
+                <td key={i} className="p-3">
+                  {i < fields.length ? c : <button title="Change status" className="font-semibold text-[var(--accent)]" onClick={() => setRows(rows.map((x) => (x === r ? Object.assign([...r.slice(0, -1), next(c)], { raw: r.raw }) : x)))}>{c}</button>}
+                </td>
+              ))}
+              {cfg ? (
+                <>
+                  <td className="p-3">
+                    <div className="flex gap-2">
+                      {cfg.EditForm && <IconButton icon="edit" label={`Update ${cfg.noun}`} onClick={() => needsRecord(r.raw, setEditing)} />}
+                      <IconButton icon="trash" label={`Delete ${cfg.noun}`} onClick={() => needsRecord(r.raw, setDeleting)} />
+                    </div>
+                  </td>
+                  <td className="p-3"><IconButton icon="eye" label="View full details" onClick={() => needsRecord(r.raw, setViewing)} /></td>
+                </>
+              ) : (
+                <td className="p-3"><button className={btn} onClick={() => window.confirm('Delete this entry?') && setRows(rows.filter((x) => x !== r))}>Delete</button></td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  let content = table;
+  if (loading) {
+    content = <p role="status" className="py-14 text-center text-slate-300">Loading…</p>;
+  } else if (records.length === 0) {
+    content = <EmptyState title={emptyTitle} message={emptyMessage} actionLabel={addLabel} onAction={startAdd} actionClass={primary} />;
+  } else if (visible.length === 0) {
+    content = <EmptyState title="No matching results" message={`Nothing matches “${query}”. Check the spelling or try another search.`} actionLabel="Clear search" onAction={() => setQuery('')} actionClass={btn} />;
+  }
+
   return (
     <section className={`${glass} p-4`}>
       <div className="mb-3 flex flex-wrap gap-2">
         <input className={`${field} flex-1`} placeholder="Search" aria-label="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button className={primary} onClick={() => (AddForm ? setOpen(true) : setDraft(fields.map(() => '')))}>{addLabel}</button>
+        <button className={primary} onClick={startAdd}>{addLabel}</button>
       </div>
       {AddForm && open && <AddForm onClose={() => setOpen(false)} onSave={saveNew} />}
       {cfg && editing && <cfg.EditForm key={editing._id} initial={cfg.toForm(editing)} onClose={() => setEditing(null)} onSave={updateRecord} />}
@@ -157,41 +227,7 @@ export default function CrudPage({ fields, statuses, rows, setRows, addLabel, on
           {error && <p role="alert" className="text-rose-300 sm:col-span-2 lg:col-span-4">{error}</p>}
         </form>
       )}
-      <div className="overflow-x-auto">
-        <table className="w-full whitespace-nowrap text-left">
-          <thead>
-            <tr className="text-slate-300">
-              {fields.map(([l]) => <th key={l} className="p-3">{l}</th>)}
-              {!hideStatus && <th className="p-3">Status</th>}
-              {cfg ? (<><th className="p-3">Actions</th><th className="p-3">Details</th></>) : <th />}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.filter((r) => r.join(' ').toLowerCase().includes(query.toLowerCase())).map((r) => (
-              <tr key={rows.indexOf(r)} className="border-t border-white/15">
-                {(hideStatus ? r.slice(0, fields.length) : r).map((c, i) => (
-                  <td key={i} className="p-3">
-                    {i < fields.length ? c : <button title="Change status" className="font-semibold text-[var(--accent)]" onClick={() => setRows(rows.map((x) => (x === r ? Object.assign([...r.slice(0, -1), next(c)], { raw: r.raw }) : x)))}>{c}</button>}
-                  </td>
-                ))}
-                {cfg ? (
-                  <>
-                    <td className="p-3">
-                      <div className="flex gap-2">
-                        {cfg.EditForm && <IconButton icon="edit" label={`Update ${cfg.noun}`} onClick={() => needsRecord(r.raw, setEditing)} />}
-                        <IconButton icon="trash" label={`Delete ${cfg.noun}`} onClick={() => needsRecord(r.raw, setDeleting)} />
-                      </div>
-                    </td>
-                    <td className="p-3"><IconButton icon="eye" label="View full details" onClick={() => needsRecord(r.raw, setViewing)} /></td>
-                  </>
-                ) : (
-                  <td className="p-3"><button className={btn} onClick={() => window.confirm('Delete this entry?') && setRows(rows.filter((x) => x !== r))}>Delete</button></td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {content}
     </section>
   );
 }

@@ -1,11 +1,3 @@
-// import CrudPage from '../CrudPage';
-// import BusFormModal from '../Ui Form/BusFormModal'
-// const fields = [['Bus number', 'text'], ['Type', ['AC sleeper', 'AC seater', 'Non-AC']], ['Seats', 'number']];
-
-// export default function Page(props) {
-//   return <CrudPage {...props} fields={fields} statuses={['Active', 'Inactive']} addLabel="Add bus" addForm={BusFormModal} addEndpoint="buses/add-bus" addSuccess="Bus added" />;
-// }
-
 import CrudPage from '../CrudPage';
 import BusFormModal from '../Ui Form/BusFormModal'; // change the path to where your BusFormModal is
 const fields = [['Bus number', 'text'], ['Type', ['AC sleeper', 'AC seater', 'Non-AC']], ['Seats', 'number']];

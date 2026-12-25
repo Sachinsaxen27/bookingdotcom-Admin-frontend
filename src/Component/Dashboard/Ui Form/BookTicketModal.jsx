@@ -60,22 +60,19 @@ export default function BookTicketModal({ onClose, onBooked }) {
   const [finding, setFinding] = useState(false);
   const searchId = useRef(0); // lets us ignore replies to an outdated search
   const [discount, setDiscount] = useState('');
-  // Load the seats again whenever the bus or date changes.
-  // useEffect(() => {
-  //   setSeats([]);
-  //   setPeople([]);
-  //   setError('');
-  //   if (!trip.busId || !trip.journeyDate) return;
-  //   let stale = false;
-  //   setLoading(true);
-  //   request({ endpoint: `${API.seats}?busId=${trip.busId}&journeyDate=${trip.journeyDate}`, method: 'GET' })
-  //     .then((res) => !stale && setSeats(res.seats))
-  //     .catch((err) => !stale && setError(err.message))
-  //     .finally(() => !stale && setLoading(false));
-  //   return () => { stale = true; };
-  // }, [trip.busId, trip.journeyDate]);
-  const startDate = selectedBus?.journeyDate || trip.journeyDate;
+  // The API gives a per-km rate, so multiply it by the selected bus's route distance.
+  const selectedBus = found?.find((b) => b.id === trip.busId);
+  const distanceKm = selectedBus?.distanceKm || 0;
+  const pricedSeats = seats.map((s) => ({ ...s, price: round(Number(s.price || 0) * distanceKm) }));
+  const fare = round(pricedSeats.filter((s) => selected.includes(s.seatNumber)).reduce((sum, s) => sum + s.price, 0));
+  // const off = payment === 'COUNTER' ? Math.min(COUNTER_DISCOUNT, fare) : 0;
+  const off = round(Math.min(Math.max(Number(discount) || 0, 0), fare));
+  const gst = round((fare - off) * (selectedBus?.busAc ? GST_RATE_AC : 0));
+  const total = round(fare - off + gst + CONVENIENCE_FEE);
 
+
+
+  const startDate = selectedBus?.journeyDate || trip.journeyDate;
   useEffect(() => {
     setSeats([]);
     setPeople([]);
@@ -95,15 +92,6 @@ export default function BookTicketModal({ onClose, onBooked }) {
     ? list.filter((p) => p.seatNumber !== seatNumber)
     : [...list, { ...blank(), seatNumber }]));
 
-  // The API gives a per-km rate, so multiply it by the selected bus's route distance.
-  const selectedBus = found?.find((b) => b.id === trip.busId);
-  const distanceKm = selectedBus?.distanceKm || 0;
-  const pricedSeats = seats.map((s) => ({ ...s, price: round(Number(s.price || 0) * distanceKm) }));
-  const fare = round(pricedSeats.filter((s) => selected.includes(s.seatNumber)).reduce((sum, s) => sum + s.price, 0));
-  // const off = payment === 'COUNTER' ? Math.min(COUNTER_DISCOUNT, fare) : 0;
-  const off = round(Math.min(Math.max(Number(discount) || 0, 0), fare));
-  const gst = round((fare - off) * (selectedBus?.busAc ? GST_RATE_AC : 0));
-  const total = round(fare - off + gst + CONVENIENCE_FEE);
 
   // Changing a city or the date clears the old result and selected bus.
   const setRoute = (key, value) => {

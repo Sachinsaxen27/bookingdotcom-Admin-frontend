@@ -28,21 +28,7 @@ export default function TransportDashboard({ type, config, onLogout }) {
   const [token, setToken] = useState(sessionStorage.getItem('admin-token') || '')
   const { hero: [heading, target, status, text], cards } = home[type];
   const count = (k, v) => data[k].filter((r) => r.at(-1) === v).length;
- 
-  // useEffect(() => {
-  //   const loadOffices = async () => {
-  //     try {
-  //       const res = await fetch('/api/offices'); // use your API URL and token
-  //       if (!res.ok) return;
-  //       const body = await res.json();
-  //       if (!body.headOffice && !body.localOffices) return;
-  //       setOffices({ head: [body.headOffice ?? []].flat(), local: body.localOffices ?? [] });
-  //     } catch (err) {
-  //       console.error('Could not load offices', err);
-  //     }
-  //   };
-  //   loadOffices();
-  // }, []);
+
   const fetchAdminProfileInfo = async () => {
     try {
       const response = await apiCall({
@@ -50,7 +36,7 @@ export default function TransportDashboard({ type, config, onLogout }) {
         method: "GET",
         token: token,
       });
-      console.log(response)
+      // console.log(response)
       if (response.success) {
         setMe({
           AdminPanel: (response?.data?.adminTransportType + " " + "Admin"), Name: response?.data?.name, Email: response?.data?.email, Phone: response?.data?.mobile, Username: response?.data?.username, TransportType: response?.data?.adminTransportType, OrganizationName: response?.data?.OrganizationName,

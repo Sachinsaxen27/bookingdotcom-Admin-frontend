@@ -4,7 +4,7 @@ import { FIELD_MAP } from './employeeConfig';
 
 export default function UserDetailsModal({ user, onClose }) {
   const dialog = useRef(null);
-  console.log(user)
+  // console.log(user)
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal();
   }, []);
@@ -24,7 +24,7 @@ export default function UserDetailsModal({ user, onClose }) {
       </div>
       <dl className="grid gap-3 sm:grid-cols-2">
         {Object.entries(FIELD_MAP).filter(([key]) => key !== 'photo').map(([key, [label, apiKey]]) => {
-          console.log(key ,apiKey,label )
+          // console.log(key ,apiKey,label )
           return (
             <div div key={key} className={key === 'address' ? 'sm:col-span-2' : ''}>
               <dt className="text-sm text-slate-300">{label}</dt>

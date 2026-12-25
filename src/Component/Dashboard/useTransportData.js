@@ -33,14 +33,14 @@ export default function useTransportData(type, sample) {
   // Reloads one page, for example after a crew member is added.
   const refreshPage = useCallback(async (page) => {
     try {
-      console.log(type)
+      // console.log(type)
       const rows = await fetchPage(type, page);
       setData((d) => ({ ...d, [page]: rows }));
     } catch (err) {
       console.error('Could not refresh', page, err);
     }
   }, [type]);
-  console.log(data)
+  // console.log(data)
 
   return { data, setData, loading, failed, reload, addRecord, refreshPage };
 }
