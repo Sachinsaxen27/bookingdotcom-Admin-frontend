@@ -34,9 +34,10 @@ function NavBar() {
     }, [])
 
     const logout = () => {
-        sessionStorage.removeItem('admin-token')
+        sessionStorage.removeItem('admin-token');
+        sessionStorage.removeItem('role');
+        navigate('/admin/login', { replace: true });
         close()
-        navigate('/admin/login')
     }
 
     // one list for both laptop and mobile, so they always match
